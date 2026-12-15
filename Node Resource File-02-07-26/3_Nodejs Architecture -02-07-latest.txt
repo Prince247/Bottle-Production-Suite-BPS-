@@ -30,8 +30,8 @@ Here, "Done" can print before the file reading finishes.
 
 - Means u can Refer x Means Don't Refer
 ✔️ Very short interview version
-Node.js is a run time environment & is single-threaded for JavaScript execution, but internally it uses libuv, thread pool for certain operations, 
-allowing it to handle multiple requests concurrently without blocking the main JavaScript thread.
+Node.js is a run time environment & is single-threaded with the help is monster mechanism like libuv, thread pool it act as an multiple threading  
+and handle multiple concurrently requests without blocking the main JavaScript thread.
 
 
 ✔️ How Nodejs Works?
