@@ -1,4 +1,4 @@
-Topics Covered - Sync & Async Difference, Nodejs Architecture, Set Function, EventEmitter, Closure, Hoisting
+Topics Covered - Sync & Async Difference, Nodejs Architecture, Set Function, EventEmitter, Closure
 
 In a Node.js interview, you can answer like this:
 Difference Between Synchronous code Vs Asynchronous code
@@ -125,7 +125,7 @@ but outside I/O, the order is not guaranteed.
 
 --------------------- Worker Thread Task execution way-----------------------------
 ✔️ Important point of execution of nodejs
-Worker threads: you create them yourself to run your JS code.which is used for CPU-intensive tasks that would block the event loop, 
+Worker threads: you create them yourself to run your JS code. which is used for CPU-intensive tasks that would block the event loop, 
 while I/O tasks are automatically handled by libuv.
 
 for workerThread Task like Heavy Cpu task example large loops, image proces, or video proce, Data parsing (huge JSON)
@@ -252,27 +252,4 @@ Event listener executes
 V8 executes JavaScript
 
 ---------------------------------------------------------
-
-✔️. Hoisting Definition
-Hoisting means variables and functions are moved to the top of their scope before execution.
-
-✔️. Types of Scope (var / let / const)
-Global
-Function
-Block
-
-var = office-wide access 
-let/const = room-specific access
-
-function test() {
-  if (true) {
-    var a = 10;
-    let b = 20;
-    const c = 30;
-  }
-
-  console.log(a); // ✅ 10
-  console.log(b); // ❌ error
-  console.log(c); // ❌ error
-}
 
