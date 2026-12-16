@@ -6,8 +6,9 @@ Difference Between Synchronous code Vs Asynchronous code
 Synchronous code executes one operation at a time and waits for it to finish before moving to the next operation. 
 It blocks the execution thread.
 
-Asynchronous code starts an operation and doesn't wait for it to finish. Node.js can continue executing other code or operation and 
-handle the result later using callbacks, promises, or async/await.
+Asynchronous code starts an operation (like a DB query or a file read) and hands it off to libuv, the OS or the thread pool. 
+It doesn't wait, and the main thread moves on to the next operation. When the first operation finishes, its callback goes to the queue. 
+The event loop moves it to the call stack once the call stack is empty, and V8 runs it.
 
 ---------------------------------------
 example
@@ -111,7 +112,7 @@ Next Tick
 -----------------------Execution of Macro Task----------------------
 setTimeout -> Used when you want to execute something after a minimum delay
 setImmediate -> So setImmediate() is particularly useful when you're inside an I/O callback and want something to happen right after that I/O callback finishes.
-setInterval -> Used when you want something to execute repeatedly. if u want to stop it use clearInterval
+setInterval -> want to execute inside of it repeatedly. if u want to stop it use clearInterval
 const timer = setInterval(() => {
     console.log('100');
 }, 100);
@@ -124,7 +125,7 @@ but outside I/O, the order is not guaranteed.
 
 --------------------- Worker Thread Task execution way-----------------------------
 ✔️ Important point of execution of nodejs
-Worker threads are used manually when we have CPU-intensive tasks that would block the event loop, 
+Worker threads: you create them yourself to run your JS code.which is used for CPU-intensive tasks that would block the event loop, 
 while I/O tasks are automatically handled by libuv.
 
 for workerThread Task like Heavy Cpu task example large loops, image proces, or video proce, Data parsing (huge JSON)

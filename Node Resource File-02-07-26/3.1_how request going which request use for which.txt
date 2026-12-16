@@ -1,0 +1,55 @@
+%This example of how normal request comes and handled
+The OS manages all network traffic: incoming requests, DB connections, and calls to other APIs.
+Work order example:
+- Your code runs WorkOrder.findByPk(1) → Node gives the query to the OS → the OS sends it to the DB over the network.
+- Now the OS watches that connection for the reply. Node doesn't wait. It serves other users.
+- The DB replies → the OS tells libuv "data arrived" → the callback goes to the queue → event loop → call stack.
+
+The same thing happens for:
+- Incoming requests (user clicks work order 001): the OS receives them and tells Node.
+- Your API calls to other servers (SMS API, payment API): the OS sends them and watches for the reply.
+- DB queries: the OS sends them and watches for the reply.
+
+------------------------Just an Example what is used for which Request----------------------------------------
+Here are all of them using only the work order screen.
+
+1. Open work order 001 → not the thread pool
+- GET /workorder/001 → WorkOrder.findByPk(1)
+- This is just a request to the DB and waiting for the reply. The OS handles the waiting.
+
+2. Upload a photo to work order 001 → thread pool (fs)
+- fs.writeFile('uploads/wo-001.jpg', photo)
+- Saving a file to disk is file system work, so it goes to the thread pool.
+
+3. Download the work order 001 PDF → thread pool (fs)
+- fs.readFile('pdf/wo-001.pdf')
+- Reading a file from disk is also file system work → thread pool.
+
+4. Log in before opening the work order → thread pool (crypto)
+- bcrypt.compare(password, hash)
+- Checking the password is heavy maths → thread pool.
+
+5. Download all work orders as a zip → thread pool (zlib)
+- zlib.gzip(data)
+- Compressing files is heavy → thread pool.
+
+6. Work order 001 calls an outside API, like api.sms.com to send an SMS → thread pool (dns)
+- First, Node has to find the IP address of api.sms.com. That dns.lookup step → thread pool.
+- Sending the request and waiting for the reply → OS.
+
+7. Calculate a report from 10 lakh work orders with a big loop → worker thread
+- This is your own JS code, and it's heavy. It would block the main thread, so you create a worker thread yourself.
+
+Simple test to remember:
+- Is the time spent waiting (DB, API, file)? → Not blocking
+User 1 sends the huge data → Node sends it to the DB → the DB takes 10 seconds to save it.
+During those 10 seconds the main thread is free.
+Users 2 and 3 come in → Node takes their requests right away and sends their queries to the DB too.
+All 3 are waiting on the DB at the same time, and none of them is blocked by Node.
+
+- Is the time spent running JS (loop, parse, calculation)? → Blocking
+
+Only the time Node spends running JS blocks. 
+Waiting for the DB, an API or a file doesn't block, because that work happens outside the main thread."
+
+-----------------------------------------------------------------------------------------------------
