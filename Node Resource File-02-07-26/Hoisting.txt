@@ -1,0 +1,32 @@
+✔️. Hoisting
+
+Hoisting in JavaScript's where variable and function declarations are moved to the top of their scope during the creation phase, before the code runs.
+- var is hoisted and set to undefined.
+- let / const They're also hoisted, but you can't use them before the line where they're declared. so they stay in the Temporal Dead Zone until their declaration line. Using them early throws an error.
+- Function declarations are fully hoisted, so we can call them before they're defined.
+
+2. var: It's hoisted with the value undefined.
+console.log(a); // undefined
+var a = 5;
+3. let / const: They're also hoisted, but you can't use them before the line where they're declared. Until then they sit in the Temporal Dead Zone, so using them early throws an error.
+console.log(b); // ReferenceError
+let b = 5;
+4. Function declarations: They're fully hoisted, so you can call them before you define them.
+greet(); // works
+function greet(){ console.log("hi") }
+5. Arrow functions Defination
+Arrow functions cannot be called before initialization because they are treated like variables
+so you can't call them early.
+
+Code is u write & internally how it checked
+sayHi(); // TypeError (var) / ReferenceError (let)
+var sayHi = () => {
+  console.log("Hi");
+};
+
+Step-by-step internally: for  above code 
+var sayHi;   // hoisted and initialized with undefined
+sayHi();     // ❌ calling undefined → error
+sayHi = () => {
+  console.log("Hi");
+};
