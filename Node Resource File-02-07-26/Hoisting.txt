@@ -30,3 +30,16 @@ sayHi();     // ❌ calling undefined → error
 sayHi = () => {
   console.log("Hi");
 };
+
+2)  Prototype is used for inheritance - child reads parent's property, changing child won't affect parent
+
+let Parent = {
+  model : 'Lenovo'
+}
+
+let Child = Object.create(Parent);
+console.log(Child.model);    // Lenovo (from parent)
+
+Child.model = 'Dell';
+console.log(Parent.model);   // Lenovo
+console.log(Child.model);    // Dell

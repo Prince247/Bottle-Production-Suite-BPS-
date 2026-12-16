@@ -5,7 +5,6 @@
 Closures - ✔️.
 Hoisting ✔️.
 Scope (var / let / const) ✔️.
-Prototypes & Inheritance
 this keyword
 Arrow vs normal functions ✔️.
 Event loop (you already did 💯) ✔️.
