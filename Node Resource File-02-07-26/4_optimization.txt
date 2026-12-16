@@ -4,14 +4,28 @@ When an API takes a long time, it usually happens for two reasons:
 -> 2) A task that itself takes significant time but executed multiple times.
 
 1. I used Attributes in Sequelize to fetch only required columns instead of full table data, which improved performance
+
 2. Breaking the work using Splitting Heavy API,not major time reduced, But it improves user experience and UI gets faster response initially
+
 3. Pagination - means fetching data in parts instead of all at once, Faster API
 Instead of 10,000 rows
 Send 50 per request 
 👉 OFFSET means:skip first N rows, then take LIMIT
 LIMIT 50 OFFSET 0 -> OFFSET 0 → skip none → start from 1
 LIMIT 50 OFFSET 50 -> OFFSET 50 → skip first 50 → start from 51
+
 4. Indexing - Improves SELECT performance, Slightly slows INSERT/UPDATE
+Where to use an index:
+- Columns used in WHERE: status, assigned_to, site_id
+- Columns used in JOIN: foreign keys like work_order_id in work_order_items
+- Columns used in ORDER BY: created_at for "latest work orders"
+- Columns that must be unique: work_order_no
+- The primary key (id) gets an index automatically.
+Where not to use one:
+- Small tables (a few hundred rows)
+- Columns you never search on
+- Too many indexes on one table: every insert, update and delete gets slower, because the DB also has to update each index.
+
 5. Views vs Materialized Views
 ✅ View:
 Just a saved query
@@ -21,5 +35,7 @@ Runs every time → slower
 Stores actual data (like table)
 Faster reads
 REFRESH MATERIALIZED VIEW view_name;
+
 6. Denormalization
+
 7. Redis 
