@@ -1,4 +1,13 @@
 %This example of how normal request comes and handled
+
+Corrected version
+1. A user request comes to Node, and Node sends the query to the DB.
+2. The OS watches the connection, and Node is free to take other requests.
+3. The DB runs the query and sends the result back.
+4. The OS tells libuv: "data has arrived". The I/O callback is now ready (macrotask).
+5. Once the call stack is empty, the event loop picks that callback, and V8 executes it. This resolves the promise.
+6. The code after await goes to the microtask queue. When the call stack is empty again, V8 executes it, and Node sends the response to the user.
+
 The OS manages all network traffic: incoming requests, DB connections, and calls to other APIs.
 Work order example:
 - Your code runs WorkOrder.findByPk(1) → Node gives the query to the OS → the OS sends it to the DB over the network.

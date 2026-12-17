@@ -1,4 +1,4 @@
-Topics Covered - Sync & Async Difference, Nodejs Architecture, Set Function, EventEmitter, Closure
+Topics Covered - Sync & Async Difference, Nodejs Architecture, Set Function, EventEmitter
 
 In a Node.js interview, you can answer like this:
 Difference Between Synchronous code Vs Asynchronous code
@@ -180,7 +180,7 @@ Crypto (crypto.pbkdf2): Generally uses the libuv thread pool.
 DNS (dns.lookup): Uses the libuv thread pool.
 Timers (setTimeout): Managed by the event loop, not the thread pool.
 
--------------------New below u can refer ---------------------------------------------------
+-------------------Event Emitter ---------------------------------------------------
 "EventEmitter is a built-in class in Node.js that lets one part of the code announce that something happened, 
 and other parts react to it.
 
