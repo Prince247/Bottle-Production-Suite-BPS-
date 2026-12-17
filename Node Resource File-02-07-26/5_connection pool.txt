@@ -3,6 +3,9 @@
  
 👉 How connection pool help in performance of app?
  
+
+Why connection pool is useful bcoz opening a connection takes time
+
 Scenario
 👉 Without Connection Pool
 100 users send requests at the same time
@@ -12,6 +15,7 @@ Database gets overloaded ❌
 Without connection pool → 100 requests = 100 separate DB connections (almost at same time)
 Each incoming request does:
 connect to DB → run query → close connection
+
 👉 With Connection Pool
 Suppose pool size = 10 connections
 100 users send requests
@@ -32,7 +36,7 @@ host: 'localhost',
 dialect: 'postgres',
 pool: {
 max: 10, // maximum connections
-min: 0, // minimum connections
+min: 2, // minimum connections
 acquire: 30000, // max time to get connection
 idle: 10000 // max idle time
 }

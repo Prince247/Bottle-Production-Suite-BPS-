@@ -1,7 +1,7 @@
 Optimizations
 When an API takes a long time, it usually happens for two reasons: 
 -> 1) A single task itself is time-consuming or taking long time
--> 2) A task that itself takes significant time but executed multiple times.
+-> 2) A small task that itself takes significant time but executing multiple times.
 
 1. I used Attributes in Sequelize to fetch only required columns instead of full table data, which improved performance
 
@@ -29,13 +29,17 @@ Where not to use one:
 5. Views vs Materialized Views
 ✅ View:
 Just a saved query
-Runs every time → slower
+Runs every time →  A view is not slower by itself; it takes about as long as its query.
 “View does not store data, it executes query each time.”
+
 ✅ Materialized View: Materialized view stores data physically in the database, unlike normal views.
-Stores actual data (like table)
-Faster reads
+A materialized view is faster to read, but its data is old until you refresh it.
 REFRESH MATERIALIZED VIEW view_name;
 
 6. Denormalization
 
 7. Redis 
+
+8. connection pooling
+
+9. EXPLAIN ANALYZE - shows how the DB runs a query and where the time goes
