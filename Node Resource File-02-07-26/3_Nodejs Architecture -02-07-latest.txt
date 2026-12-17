@@ -170,12 +170,6 @@ important-
 Receives message through worker.on('message') Event Loop Message event callback is scheduled as a task (macrotask)
 
 ---------------------------------Who use ThreadPool Worker Thread------------------------------------------------------------
-Asynchronous Network I/O means Node.js sends a request over the network and doesn't wait by blocking the main thread for the response.
-
-For example, when you call an API using Axios:
-1. Node.js sends the HTTP request.
-2. It continues executing other tasks instead of waiting.
-3. When the API response arrives, Node.js processes the response through the event loop
 
 HTTP API calls (Fetch, Axios): Neither libuv thread pool nor Worker Threads. They use asynchronous network I/O.
 Database calls (Sequelize, PostgreSQL): Neither. They use asynchronous network I/O.
@@ -186,70 +180,39 @@ Crypto (crypto.pbkdf2): Generally uses the libuv thread pool.
 DNS (dns.lookup): Uses the libuv thread pool.
 Timers (setTimeout): Managed by the event loop, not the thread pool.
 
-
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-just split of above how nodejs works but please refer above only
-✔️ Node.js can handle multiple requests using non-blocking I/O.
-After synchronous code execution:
-- process.nextTick runs first
-- then Promise microtasks run
-- then macrotasks like setTimeout, setImmediate, setInterval
-
-$ How Nodejs Works
-✔️Node.js uses libuv internally to handle blocking operations like file system, crypto, DNS, and compression. 
-These tasks are offloaded to a thread pool (default size 4). Once completed, the result is placed in a queue, 
-and the event loop pushes it to the call stack where JavaScript executes the callback. Developers don’t use libuv directly — 
-Node handles it automatically.can be increased up to 128 using the UV_THREADPOOL_SIZE environment.
-
-----------------------------------------------------------------------------------------------------
-✔️ Libuv provides the event loop and a thread pool.
-to handle Blocking operations like file system, crypto (password hashing), DNS, and compression
-Nodejs use libuv’s thread pool to complete the task 
-libuv = engine behind Node.js async behavior, 
-Do we execute libuv manually?
-❌ No — you never call libuv directly
-👉 Node.js automatically uses it when you write async code.
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
 -------------------New below u can refer ---------------------------------------------------
-✔️ EventEmitter is basically a synchronous event mechanism that runs on the main JavaScript thread
+"EventEmitter is a built-in class in Node.js that lets one part of the code announce that something happened, 
+and other parts react to it.
+
+It works in two steps:
+- on() registers a listener for an event, like subscribing.
+- emit() triggers the event, and all the listeners for it run one by one.
+
 const EventEmitter = require('events');
-const emitter = new EventEmitter();
-emitter.on('hello', () => {
-    console.log('Listener 1');
-});
-emitter.on('hello', () => {
-    console.log('Listener 2');
-});
-emitter.on('hello', () => {
-    console.log('Listener 3');
-});
-emitter.emit('hello');
-console.log('Done');
+const channel = new EventEmitter();
 
-Execution is:
-emit('hello')
-      ↓
-Listener 1
-      ↓
-Listener 2
-      ↓
-Listener 3
-      ↓
-Done
+// Subscribers (listeners)
+channel.on('videoUploaded', () => console.log('Rahul got notification'));
+channel.on('videoUploaded', () => console.log('Priya got notification'));
+channel.on('videoUploaded', () => console.log('Amit got notification'));
 
-When emitter.emit('hello') is executed, all listeners registered for the hello event are executed synchronously, 
-one after another, on the main JavaScript thread. If any listener performs blocking work, it blocks the main thread, 
-so other JavaScript callbacks cannot execute until that work finishes.
+// YouTuber uploads (emit)
+channel.emit('videoUploaded');
 
-----------------------------------------------------------
-emit()
-  ↓
-Call Stack
-  ↓
-Event listener executes
-  ↓
-V8 executes JavaScript
+Output:
+Rahul got notification
+Priya got notification
+Amit got notification
 
----------------------------------------------------------
+- on() = subscribe
+- emit() = upload video, so all subscribers get notified
+
+Remember: It's like a YouTube channel: when a video is uploaded, all subscribers get notified.
+
+Interview line:
+"Listeners run synchronously. If one listener does heavy synchronous work, 
+it blocks the main thread and the whole app stops responding until it finishes. 
+So listeners should do async work, or heavy work should be moved to worker threads."
+
+
 
