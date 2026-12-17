@@ -1,5 +1,8 @@
 Topics Covered - Sync & Async Difference, Nodejs Architecture, Set Function, EventEmitter
 
+1. Why is Node.js single-threaded?
+Node runs your JavaScript on one main thread with an event loop. This avoids creating a thread per request, so it uses less memory and you rarely deal with locks.
+
 In a Node.js interview, you can answer like this:
 Difference Between Synchronous code Vs Asynchronous code
 

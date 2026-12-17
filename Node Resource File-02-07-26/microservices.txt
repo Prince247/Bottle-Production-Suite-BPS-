@@ -1,0 +1,17 @@
+1. How do your microservices communicate?
+
+"They communicate in two ways: synchronous and asynchronous.
+
+For synchronous, one service calls another service's REST API over HTTP, using axios or fetch, and waits for the reply. For example, when a user places an order, the order service saves it as PENDING and calls the payment service with the order id and amount. If payment succeeds, the order becomes CONFIRMED. If it fails or the user cancels, they can pay again. If there's no reply, I keep it PENDING and verify it, because the money may already be taken.
+
+For asynchronous, I use a message queue like RabbitMQ or Kafka. For example, after the order is confirmed, the order service sends a message and the notification service sends the SMS. The user doesn't wait for it
+
+2.axios or fetch, which one do you use?
+
+"Both work. I prefer axios because it throws on error status codes and has interceptors and a simple timeout option. Fetch is good when I don't want an extra package."
+
+To remember it, learn just 4 points:
+1. Two ways: sync and async
+2. Sync = HTTP, order → payment
+3. Async = queue, order → SMS
+4. Need it now → HTTP; can be later → queue

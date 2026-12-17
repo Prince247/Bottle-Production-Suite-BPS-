@@ -1,39 +1,66 @@
-1. what is env variables?
-We use environment variables (.env) to store sensitive information like database passwords, redis keys, and secret tokens instead of hardcoding them in the code.
-This helps in keeping secrets separate from the codebase, so they are not exposed when the code is shared or pushed to repositories like GitHub.
- It also makes it easy to manage different configurations for different environments like development, testing, and production.
+1. Huge data in a table
 
-2. what is callback hell?
-When multiple nested call back make code unreadable this is callback hell
+The interviewer is right: partitioning means splitting one big table into smaller parts inside the DB.
 
-3. Why nodejs is single thread?
-Node.js is:
-Single-threaded for JS execution
-but it works like Multi-threaded using (libuv)
+Say orders has 10 crore rows, and we split it by year:
+CREATE TABLE orders (
+  id INT,
+  item VARCHAR(50),
+  order_date DATE
+)
+PARTITION BY RANGE (YEAR(order_date)) (
+  PARTITION p2024 VALUES LESS THAN (2025),
+  PARTITION p2025 VALUES LESS THAN (2026),
+  PARTITION pnew  VALUES LESS THAN MAXVALUE
+);
 
-Event Loop manages everything
-One thread can:
-Handle 1000s of requests
-Because it's not waiting
+SELECT * FROM orders
+WHERE order_date BETWEEN '2025-01-01' AND '2025-12-31';
+The DB now searches only p2025, not all 10 crore rows, so it is faster.
 
-Then how Node.js handles multiple requests?
-Because of 3 core things:
-1. 🧠 Event Loop
-2. ⚙️ libuv (background worker threads)
-3. 🚀 Non-blocking (async) I/O
-What happens:
-Step	Action
-1	Request comes
-2	DB call sent to background
-3	Node handles other requests
-4	DB response comes
-5	Response sent
+Say: "For a very big table I'll use partitioning and indexes. If too many inserts come suddenly, I'll also use a queue and batch inserts."
 
-❓ Then why do we even have sync code?
-👉 Because some things MUST be synchronous:
+2.Rate limiting 
+What: we limit how many requests one user can send in a fixed time, e.g. 100 requests in 15 minutes.
 
-Example:
-let a = 5;
-let b = a + 10;
-👉 This must run step-by-step
-You cannot make everything async
+Why we limit:
+- Protects the server: one bot sending 10,000 requests can slow the app for everyone.
+- Stops password guessing: a hacker can't try thousands of passwords.
+- Saves money: each OTP SMS or paid API call costs us.
+- Fair use: one user can't take all the server's capacity.
+
+Where we use it:
+
+┌─────────────┬───────────────────────┐
+│     API     │     Example limit     │
+├─────────────┼───────────────────────┤
+│ Login       │ 5 tries in 15 minutes │
+├─────────────┼───────────────────────┤
+│ Send OTP    │ 3 in 10 minutes       │
+├─────────────┼───────────────────────┤
+│ Normal APIs │ 100 in 15 minutes     │
+└─────────────┴─────────────────────
+
+3. One app, many clients
+
+Take a school management app that we sell to two schools:
+
+┌─────┬─────────┬───────────────────┐
+│ id  │ student │     tenant_id     │
+├─────┼─────────┼───────────────────┤
+│ 1   │ Aman    │ 101 (DPS School)  │
+├─────┼─────────┼───────────────────┤
+│ 2   │ Riya    │ 102 (Ryan School) │
+└─────┴─────────┴───────────────────┘
+
+1. A DPS teacher logs in.
+2. We put tenant_id: 101 in their token.
+3. They open the students page.
+4. We fetch only the rows with their tenant_id:
+
+const [students] = await db.query(
+  'SELECT * FROM students WHERE tenant_id = ?',
+  [req.user.tenant_id] // 101, from the token
+);
+console.log(students); // [{ id: 1, student: 'Aman', tenant_id: 101 }]
+DPS sees only Aman, and Ryan sees only Riya. It's the same app and database, but each school sees only its own data. tenant_id is the "owner" you told the interviewer about, and this design is called multi-tenant.
